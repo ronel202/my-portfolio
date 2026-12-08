@@ -9,12 +9,14 @@
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var coarse = window.matchMedia('(pointer: coarse)').matches;
-  var EMAIL = 'mronel472@gmail.com';
+  var EMAIL = '20ronel22@gmail.com';
 
   $('#year').textContent = new Date().getFullYear();
 
   /* ==========================================================
-     LANGUAGE — gate shown on EVERY visit (nothing is remembered)
+     LANGUAGE — non-blocking alert on every visit.
+     English + Filipino use js/i18n.js; every other language is
+     translated by Google Translate (loaded only when picked).
      ========================================================== */
   var DICT = window.I18N || {};
   var lang = 'en';
@@ -28,32 +30,90 @@
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
     $$('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.dataset.i18nHtml); });
     $$('[data-i18n-ph]').forEach(function (el) { el.placeholder = t(el.dataset.i18nPh); });
-    $('#langCode').textContent = l.toUpperCase();
     $$('.field.is-bad input, .field.is-bad textarea').forEach(function (i) { check(i); });
     if (typeof renderPalette === 'function' && !$('#palette').hidden) renderPalette($('#paletteInput').value);
     if (typeof refreshSectionLabel === 'function') refreshSectionLabel();
   }
 
-  var gate = $('#langGate');
-  function openGate() {
-    gate.classList.remove('is-out');
-    document.body.classList.add('is-gated');
-    var guess = (navigator.language || 'en').toLowerCase().indexOf('fil') === 0 || (navigator.language || '').toLowerCase().indexOf('tl') === 0 ? 'tl' : 'en';
-    var first = $('[data-lang="' + guess + '"]', gate);
-    setTimeout(function () { if (first) first.focus(); }, 60);
+  var CODES = ('en tl af sq am ar hy as ay az bm eu be bn bho bs bg ca ceb ny zh-CN zh-TW co hr cs da dv doi nl eo et ee fi fr fy gl ka de el gn gu ht ha haw iw hi hmn hu is ig ilo id ga it ja jw kn kk km rw gom ko kri ku ckb ky lo la lv ln lt lg lb mk mai mg ms ml mt mi mr mni-Mtei lus mn my ne no or om ps fa pl pt pa qu ro ru sm sa gd nso sr st sn sd si sk sl so es su sw sv tg ta tt te th ti ts tr tk ak uk ur ug uz vi cy xh yi yo zu').split(' ');
+  var FIXED = { en: 'English', tl: 'Filipino', iw: 'עברית', jw: 'Basa Jawa', 'zh-CN': '中文 (简体)', 'zh-TW': '中文 (繁體)', 'mni-Mtei': 'Meiteilon (Manipuri)' };
+  function langName(code) {
+    if (FIXED[code]) return FIXED[code];
+    try {
+      var own = new Intl.DisplayNames([code], { type: 'language' }).of(code);
+      var en = new Intl.DisplayNames(['en'], { type: 'language' }).of(code);
+      return own && own !== en && own !== code ? own + ' — ' + en : (en || code);
+    } catch (e) { return code; }
   }
-  function closeGate(l) {
-    applyLang(l);
-    gate.classList.add('is-out');
-    document.body.classList.remove('is-gated');
-    // translated text changes line wraps → refresh cached layout numbers
-    requestAnimationFrame(function () { measure(); cacheOffsets(); updateSection(); });
-  }
-  $$('.gate__opt', gate).forEach(function (b) {
-    b.addEventListener('click', function () { closeGate(b.dataset.lang); });
+
+  var alertBox = $('#langAlert'), select = $('#langSelect');
+  CODES.forEach(function (c) {
+    var o = document.createElement('option');
+    o.value = c; o.textContent = langName(c);
+    select.appendChild(o);
   });
-  $('#langBtn').addEventListener('click', openGate);
-  openGate();
+
+  var googleOn = false;
+  function clearGoogleCookie() {
+    var gone = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    document.cookie = gone;
+    document.cookie = gone + '; domain=.' + location.hostname;
+  }
+  function relayout() { setTimeout(function () { measure(); cacheOffsets(); updateSection(); }, 60); }
+
+  function googleTranslate(code) {
+    function pick(tries) {
+      var combo = $('.goog-te-combo');
+      if (combo && combo.options.length > 1) {
+        combo.value = code;
+        combo.dispatchEvent(new Event('change'));
+        setTimeout(relayout, 1500);
+      } else if (tries < 40) setTimeout(function () { pick(tries + 1); }, 250);
+      else toast('Google Translate is unavailable right now.');
+    }
+    if (!googleOn) {
+      googleOn = true;
+      window.googleTranslateElementInit = function () {
+        new window.google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'gtElement');
+      };
+      var s = document.createElement('script');
+      s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      s.onerror = function () { googleOn = false; toast('Google Translate is unavailable right now.'); };
+      document.body.appendChild(s);
+    }
+    pick(0);
+  }
+
+  function chooseLang(code) {
+    $('#langCode').textContent = code.slice(0, 2).toUpperCase();
+    select.value = code;
+    if (code === 'en' || code === 'tl') {
+      // Google rewrites the DOM, so the clean way back is a reload
+      if (googleOn) { clearGoogleCookie(); location.replace(location.pathname + '?lang=' + code); return; }
+      applyLang(code);
+      relayout();
+    } else {
+      applyLang('en');                 // translate from the English source
+      googleTranslate(code);
+    }
+  }
+
+  var alertTimer;
+  function showAlert() { clearTimeout(alertTimer); alertBox.classList.add('is-on'); }
+  function hideAlert() { alertBox.classList.remove('is-on'); }
+  select.addEventListener('change', function () {
+    chooseLang(select.value);
+    alertTimer = setTimeout(hideAlert, 900);
+  });
+  $('#langClose').addEventListener('click', hideAlert);
+  $('#langBtn').addEventListener('click', function () {
+    if (alertBox.classList.contains('is-on')) hideAlert(); else showAlert();
+  });
+
+  clearGoogleCookie();                 // every visit starts in the original language
+  var asked = /[?&]lang=(en|tl)/.exec(location.search);
+  var startLang = asked ? asked[1] : 'en';
+  setTimeout(function () { chooseLang(startLang); if (!asked) showAlert(); }, 0);
 
   /* ---------- Toast ---------- */
   var toastEl = $('#toast'), toastT;
@@ -111,6 +171,11 @@
 
   if (reduce) { try { waitVid.pause(); } catch (e) {} }
 
+  // phones/tablets: one plain looping video. Scroll-scrubbing (constant seeking), a second
+  // decoder and per-frame transforms are what made scrolling stick on mobile.
+  var lite = window.matchMedia('(max-width: 960px), (pointer: coarse)').matches;
+  if (lite) { comeVid.removeAttribute('src'); comeVid.load(); comeVid.remove(); }
+
   // measure once (and on resize) instead of every frame — avoids layout thrash
   function measure() {
     heroSpan = Math.max(1, hero.offsetHeight - innerHeight);
@@ -127,7 +192,7 @@
   }).observe(hero);
 
   var looping = false;
-  function startLoop() { if (!looping) { looping = true; requestAnimationFrame(heroFrame); } }
+  function startLoop() { if (!looping && !lite) { looping = true; requestAnimationFrame(heroFrame); } }
 
   function heroFrame(time) {
     if (!heroVisible) { looping = false; return; }             // loop restarts via the observer
@@ -159,6 +224,7 @@
   }
 
   function onScroll() {
+    if (lite) return;
     heroP = heroProgress();
     var scrubbing = heroP > 0.04 && heroP < 0.999;
     card.classList.toggle('is-scrubbing', heroP > 0.04);
@@ -281,9 +347,9 @@
           var l = document.createElement('a'); l.href = 'assets/Curriculum_Vitae.pdf'; l.download = ''; l.click(); toast(t('toast.cv')); } },
       { g: G2, ic: '@', t: t('pal.mail'),    k: 'email mail send',      h: EMAIL, a: function () { location.href = 'mailto:' + EMAIL; } },
       { g: G2, ic: '⧉', t: t('pal.copy'),    k: 'copy email clipboard', h: 'Copy', a: function () { copyText(EMAIL); } },
-      { g: G2, ic: '↗', t: 'GitHub',          k: 'github code repo',     a: function () { window.open('https://github.com/', '_blank', 'noopener'); } },
+      { g: G2, ic: '↗', t: 'GitHub',          k: 'github code repo',     a: function () { window.open('https://github.com/ronel202', '_blank', 'noopener'); } },
       { g: G2, ic: '↗', t: 'LinkedIn',        k: 'linkedin network',     a: function () { window.open('https://linkedin.com/', '_blank', 'noopener'); } },
-      { g: G3, ic: 'A', t: t('pal.lang'),    k: 'language wika english filipino tagalog translate', h: lang.toUpperCase(), a: openGate }
+      { g: G3, ic: 'A', t: t('pal.lang'),    k: 'language wika english filipino tagalog translate', h: $('#langCode').textContent, a: showAlert }
     ];
   }
   var commands = buildCommands();
@@ -344,10 +410,7 @@
   pal.addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) closePalette(); });
   palInput.addEventListener('input', function () { renderPalette(palInput.value); });
   document.addEventListener('keydown', function (e) {
-    if (!gate.classList.contains('is-out')) {            // language gate owns the keyboard while open
-      if (e.key === 'Escape') closeGate(lang);
-      return;
-    }
+    if (e.key === 'Escape') hideAlert();
     var typing = /input|textarea/i.test((e.target.tagName || ''));
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.hidden ? openPalette() : closePalette(); return; }
     if (e.key === '/' && !typing && pal.hidden) { e.preventDefault(); openPalette(); return; }

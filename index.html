@@ -12,23 +12,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="is-gated">
+<body>
   <div class="grain" aria-hidden="true"></div>
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
-  <!-- ============ LANGUAGE GATE (shown on every visit) ============ -->
-  <div class="gate" id="langGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <div class="gate__panel glass">
-      <p class="kicker">Language · Wika</p>
-      <h2 class="gate__title" id="gateTitle" data-i18n="gate.title">Choose your language</h2>
-      <p class="gate__sub" data-i18n="gate.sub">Piliin ang wika mo</p>
-      <div class="gate__opts">
-        <button type="button" class="gate__opt" data-lang="en"><b>EN</b><span>English</span></button>
-        <button type="button" class="gate__opt" data-lang="tl"><b>TL</b><span>Filipino</span></button>
-      </div>
-      <p class="gate__hint" data-i18n="gate.hint">You can change this anytime from the menu.</p>
+  <!-- ============ LANGUAGE ALERT (non-blocking, every visit) ============ -->
+  <div class="langalert notranslate" id="langAlert" role="region" aria-label="Change language" translate="no">
+    <div class="langalert__head">
+      <strong data-i18n="lang.title">Change language?</strong>
+      <button type="button" id="langClose" aria-label="Close">✕</button>
     </div>
+    <select id="langSelect" aria-label="Language"></select>
+    <small data-i18n="lang.note">Other languages are translated by Google Translate.</small>
   </div>
+  <div id="gtElement" hidden></div>
 
   <!-- ============ SIDE PROGRESS RAIL ============ -->
   <aside class="rail" id="rail" aria-hidden="true">
@@ -43,7 +40,7 @@
       <a href="#about"    data-section="about"    class="dock__item" aria-label="About"><span class="dock__icon">◐</span><span class="dock__tip" data-i18n="nav.about">About</span></a>
       <a href="#projects" data-section="projects" class="dock__item" aria-label="Works"><span class="dock__icon">◧</span><span class="dock__tip" data-i18n="nav.works">Works</span></a>
       <a href="#skills"   data-section="skills"   class="dock__item" aria-label="Skills"><span class="dock__icon">✦</span><span class="dock__tip" data-i18n="nav.skills">Skills</span></a>
-      <a href="#resume"   data-section="resume"   class="dock__item" aria-label="Resume"><span class="dock__icon">▤</span><span class="dock__tip" data-i18n="nav.resume">Resume</span></a>
+      <a href="#resume"   data-section="resume"   class="dock__item" aria-label="Resume"><span class="dock__icon">▤</span><span class="dock__tip" data-i18n="nav.resume">Curriculum Vitae</span></a>
       <a href="#contact"  data-section="contact"  class="dock__item" aria-label="Contact"><span class="dock__icon">✉</span><span class="dock__tip" data-i18n="nav.contact">Contact</span></a>
     </div>
     <span class="dock__sep"></span>
@@ -82,12 +79,12 @@
         <div class="hero__grid container">
           <div class="hero__copy" id="heroCopy">
             <p class="eyebrow"><span class="pulse"></span> <span data-i18n="hero.eyebrow">Available for work · Philippines</span></p>
-            <h1 class="hero__title">
+            <h1 class="hero__title notranslate" translate="no">
               <span class="line"><span>Ronel Pilo</span></span>
               <span class="line"><span><em>Fernandez</em></span></span>
             </h1>
             <p class="hero__role" data-i18n-html="hero.role">Full-Stack <b>Web</b> &amp; <b>Game</b> Developer</p>
-            <p class="hero__lead" data-i18n="hero.lead">I build clean, fast, dependable products — from database to pixel.</p>
+            <p class="hero__lead" data-i18n="hero.lead">I focus on understanding, logic, and workflow, and build web and game projects with the help of AI.</p>
             <div class="hero__cta">
               <a class="btn btn--primary" href="#projects"><i data-i18n="hero.cta1">See my work</i> <span>→</span></a>
               <a class="btn btn--ghost" href="#contact" data-i18n="hero.cta2">Let's talk</a>
@@ -108,14 +105,14 @@
             <img src="assets/profile.jpg" alt="Ronel Pilo Fernandez" loading="lazy" decoding="async">
           </div>
           <div class="glass about__badge">
-            <strong data-count="3">0</strong><span data-i18n-html="about.badge">years of<br>learning &amp; building</span>
+            <strong>AI</strong><span data-i18n-html="about.badge">assisted<br>development</span>
           </div>
         </div>
         <div class="about__body">
           <p class="kicker reveal" data-i18n="about.kicker">01 — About</p>
-          <h2 class="h2 reveal" data-i18n-html="about.h">A developer who loves <em>clean code</em> and thoughtful experiences.</h2>
-          <p class="lead reveal" data-i18n-html="about.lead">I'm <strong>Ronel Pilo Fernandez</strong>, a web developer from the Philippines. I like building responsive websites and apps that are easy to use, and I learn something new every day.</p>
-          <p class="reveal" data-i18n="about.p">I'm comfortable across the whole stack — from the database and backend logic to the interface users see. Good software doesn't just work; you can feel that someone cared.</p>
+          <h2 class="h2 reveal" data-i18n-html="about.h">A developer focused on <em>logic</em>, workflow, and clear understanding.</h2>
+          <p class="lead reveal" data-i18n-html="about.lead">I'm <strong>Ronel Pilo Fernandez</strong>, a developer from the Philippines. I build web systems and apps with AI assistants like Claude and Gemini.</p>
+          <p class="reveal" data-i18n="about.p">Most of my work is understanding the requirements, planning the logic and workflow, then testing and refining what gets built. I have some manual coding experience, but AI helps with much of the writing.</p>
 
           <div class="stats reveal">
             <div><strong data-count="4">0</strong><span data-i18n="stat.projects">Projects</span></div>
@@ -143,7 +140,7 @@
       <div class="container">
         <header class="section__head">
           <p class="kicker reveal" data-i18n="works.kicker">02 — Selected Works</p>
-          <h2 class="h2 reveal" data-i18n-html="works.h">Projects I <em>built</em>.</h2>
+          <h2 class="h2 reveal" data-i18n-html="works.h">Projects and <em>plans</em>.</h2>
         </header>
 
         <div class="works">
@@ -154,8 +151,8 @@
             </div>
             <div class="work__body">
               <h3 data-i18n="w1.t">Catering Booking System</h3>
-              <p data-i18n="w1.d">A complete system for event reservations, menu selection, and admin management — from booking to confirmation.</p>
-              <ul class="tags"><li>PHP</li><li>MySQL</li><li>HTML</li><li>CSS</li></ul>
+              <p data-i18n="w1.d">A complete system for event reservations, menu selection, and admin management — from booking to confirmation, with Xendit payments (test mode).</p>
+              <ul class="tags"><li>PHP</li><li>MySQL</li><li>HTML</li><li>CSS</li><li>Xendit (test mode)</li></ul>
             </div>
             <span class="work__arrow" aria-hidden="true">↗</span>
             <a class="work__link" href="https://thelmascatering.byethost7.com/" target="_blank" rel="noopener" aria-label="Open Catering Booking System"></a>
@@ -181,8 +178,9 @@
               <iframe data-src="demos/multi-tenant-id.html" title="" tabindex="-1" scrolling="no"></iframe>
             </div>
             <div class="work__body">
+              <span class="work__status" data-i18n="work.planned">App · Planned</span>
               <h3 data-i18n="w3.t">OmniID Multi-Tenant Student ID</h3>
-              <p data-i18n="w3.d">A virtual student ID platform where each institution gets its own branding — flippable ID card, QR emergency profile, and a registrar manager view.</p>
+              <p data-i18n="w3.d">A planned app where each institution gets its own branding: flippable ID card, QR emergency profile, and a registrar manager view. The preview is a UI prototype.</p>
               <ul class="tags"><li>HTML</li><li>Tailwind CSS</li><li>JavaScript</li><li>QR</li></ul>
             </div>
             <span class="work__arrow" aria-hidden="true">↗</span>
@@ -195,8 +193,9 @@
               <iframe data-src="demos/virtual-id-backup.html" title="" tabindex="-1" scrolling="no"></iframe>
             </div>
             <div class="work__body">
+              <span class="work__status" data-i18n="work.planned">App · Planned</span>
               <h3 data-i18n="w4.t">Virtual ID &amp; Replacement Backup</h3>
-              <p data-i18n="w4.d">A temporary digital student ID with a verification flow, plus a tracker for lost or damaged physical card replacement requests.</p>
+              <p data-i18n="w4.d">A planned app for a temporary digital student ID with verification, plus tracking for lost or damaged card replacements. The preview is a UI prototype.</p>
               <ul class="tags"><li>HTML</li><li>Tailwind CSS</li><li>JavaScript</li><li>QR</li></ul>
             </div>
             <span class="work__arrow" aria-hidden="true">↗</span>
@@ -211,32 +210,27 @@
       <div class="container">
         <header class="section__head">
           <p class="kicker reveal" data-i18n="skills.kicker">03 — Skills</p>
-          <h2 class="h2 reveal" data-i18n-html="skills.h">Full stack, <em>one developer</em>.</h2>
+          <h2 class="h2 reveal" data-i18n-html="skills.h">How I <em>actually</em> build.</h2>
         </header>
 
-        <div class="skills">
-          <div class="skillcard glass reveal">
-            <h3><span>◧</span> <i data-i18n="sk.front">Frontend</i></h3>
-            <ul class="bars">
-              <li><span>HTML5 / CSS3</span><i style="--w:90%"></i></li>
-              <li><span>JavaScript</span><i style="--w:78%"></i></li>
-              <li><span data-i18n="sk.resp">Responsive Design</span><i style="--w:88%"></i></li>
-            </ul>
+        <div class="handson">
+          <div class="panel glass reveal">
+            <h3 data-i18n="g.title">Manual (hands-on) coding experience</h3>
+            <div class="chart__row"><span class="notranslate">C#</span><div class="chart__bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div><em data-i18n="g.mod">Moderate</em></div>
+            <div class="chart__row"><span class="notranslate">PHP</span><div class="chart__bar" aria-hidden="true"><i class="on"></i><i></i><i></i></div><em data-i18n="g.tried">Tried</em></div>
+            <div class="chart__row"><span class="notranslate">Java</span><div class="chart__bar" aria-hidden="true"><i class="on"></i><i></i><i></i></div><em data-i18n="g.tried">Tried</em></div>
+            <div class="chart__row"><span class="notranslate">HTML</span><div class="chart__bar" aria-hidden="true"><i class="on"></i><i></i><i></i></div><em data-i18n="g.tried">Tried</em></div>
+            <div class="chart__row"><span class="notranslate">CSS</span><div class="chart__bar" aria-hidden="true"><i class="on"></i><i></i><i></i></div><em data-i18n="g.tried">Tried</em></div>
+            <div class="chart__row chart__scale"><span></span><div><span data-i18n="g.tried">Tried</span><span data-i18n="g.mod">Moderate</span><span data-i18n="g.adv">Advanced</span></div><em></em></div>
+            <p class="chart__note" data-i18n="g.note">Self-rated levels. Most of my project code is written with AI assistance.</p>
           </div>
-          <div class="skillcard glass reveal">
-            <h3><span>◐</span> <i data-i18n="sk.back">Backend &amp; Data</i></h3>
-            <ul class="bars">
-              <li><span>PHP</span><i style="--w:82%"></i></li>
-              <li><span>MySQL</span><i style="--w:80%"></i></li>
-              <li><span>REST / API Design</span><i style="--w:65%"></i></li>
-            </ul>
-          </div>
-          <div class="skillcard glass reveal">
-            <h3><span>▣</span> <i data-i18n="sk.mob">Mobile &amp; Tools</i></h3>
-            <ul class="bars">
-              <li><span data-i18n="sk.mobile">Mobile Apps</span><i style="--w:60%"></i></li>
-              <li><span>Git &amp; GitHub</span><i style="--w:72%"></i></li>
-              <li><span data-i18n="sk.local">XAMPP / Local Dev</span><i style="--w:85%"></i></li>
+          <div class="panel glass reveal">
+            <h3 data-i18n="ai.title">Where I put my effort</h3>
+            <ul class="focus">
+              <li><b data-i18n="ai.1">Understanding</b><span data-i18n="ai.1d">Knowing what the system needs to do and for whom.</span></li>
+              <li><b data-i18n="ai.2">Logic</b><span data-i18n="ai.2d">Working out rules, conditions, and how data should behave.</span></li>
+              <li><b data-i18n="ai.3">Workflow</b><span data-i18n="ai.3d">Mapping each step from the user's action to the result.</span></li>
+              <li><b data-i18n="ai.4">AI-assisted building</b><span data-i18n="ai.4d">Using Claude and Gemini to write code, then testing and refining it.</span></li>
             </ul>
           </div>
         </div>
@@ -255,30 +249,31 @@
       <div class="container">
         <header class="section__head resume__head">
           <div>
-            <p class="kicker reveal" data-i18n="r.kicker">04 — Resume</p>
-            <h2 class="h2 reveal" data-i18n-html="r.h">My <em>resume</em>, at a glance.</h2>
+            <p class="kicker reveal" data-i18n="r.kicker">04 — Curriculum Vitae</p>
+            <h2 class="h2 reveal" data-i18n-html="r.h">My <em>Curriculum Vitae</em></h2>
           </div>
-          <a class="btn btn--primary reveal" href="assets/Curriculum_Vitae.pdf" download="Ronel_Pilo_Fernandez_CV.pdf"><i data-i18n="r.dl">Download CV (PDF)</i> <span>↓</span></a>
+          <a class="btn btn--primary reveal" href="assets/Curriculum_Vitae.pdf" download="Ronel_Pilo_Fernandez_CV.pdf"><i data-i18n="r.dl">Download Curriculum Vitae (PDF)</i> <span>↓</span></a>
         </header>
 
         <article class="cv glass reveal">
           <header class="cv__top">
             <h3>Ronel Pilo Fernandez</h3>
             <p class="cv__role" data-i18n="r.title">Full Stack Web &amp; Game Developer</p>
-            <p class="cv__meta">Jasmin Street, Brgy II-F, San Pablo City, Laguna · +63 976 362 4496 · <a href="mailto:20ronel22@gmail.com">20ronel22@gmail.com</a></p>
+            <p class="cv__meta">Jasmin Street, Brgy II-F, San Pablo City, Laguna · +63 976 362 4496 · <a href="mailto:20ronel22@gmail.com">20ronel22@gmail.com</a><br><span data-i18n="c.ms">Microsoft account</span>: <a href="mailto:mronel472@gmail.com">mronel472@gmail.com</a></p>
           </header>
 
           <section class="cv__sec">
             <h4 data-i18n="r.sumH">Professional Summary</h4>
-            <p data-i18n="r.sum">Motivated and detail-oriented Full Stack Developer with hands-on experience in building web applications, database management, and integrating third-party APIs such as payment gateways and AI assistants. Experienced in developing comprehensive management systems utilizing PHP, JavaScript, and MySQL.</p>
+            <p data-i18n="r.sum">Motivated and detail-oriented Full Stack Developer who builds web systems with the help of AI assistants (Claude and Gemini), focusing on requirements, program logic, and workflow. Has moderate manual coding experience in C#, and has tried hands-on coding in PHP, Java, and basic HTML/CSS.</p>
           </section>
 
           <section class="cv__sec">
             <h4 data-i18n="r.skillsH">Technical Skills</h4>
             <ul>
-              <li><b data-i18n="r.s1">Programming Languages:</b> PHP, JavaScript, HTML, CSS, C#, C++, Java</li>
+              <li><b data-i18n="r.s1">Manual Coding Experience:</b> <span data-i18n="r.s1v">C# (moderate); PHP, Java, basic HTML and CSS (tried hands-on)</span></li>
               <li><b data-i18n="r.s2">Web Development:</b> <span data-i18n="r.s2v">Frontend &amp; Backend Development, Database Management (SQL), RESTful Integrations</span></li>
-              <li><b data-i18n="r.s3">Tools &amp; Integrations:</b> Paymongo API, Tuqlas AI Assistant, <span data-i18n="r.s3v">SMTP Email Configurations</span></li>
+              <li><b data-i18n="r.s3">Tools &amp; Integrations:</b> Xendit API (Test Mode), Tuqlas AI Assistant, <span data-i18n="r.s3v">SMTP Email Configurations</span></li>
+              <li><b data-i18n="r.s5">AI Development Assistants:</b> <span data-i18n="r.s5v">Claude and Gemini, used as helpers in developing system projects and apps</span></li>
               <li><b data-i18n="r.s4">Soft Skills:</b> <span data-i18n="r.s4v">Analytical &amp; Problem-Solving, Keen Observer, Detail-Oriented Troubleshooting</span></li>
             </ul>
           </section>
@@ -287,10 +282,10 @@
             <h4 data-i18n="r.projH">Project Experience</h4>
             <div class="cv__job">
               <h5>Thelma's Catering System <small data-i18n="r.p1tag">(Full Stack Capstone Project)</small></h5>
-              <p class="cv__stack"><span data-i18n="r.stack">Tech Stack:</span> PHP, JavaScript, MySQL, HTML/CSS, Paymongo, Tuqlas AI, SMTP</p>
+              <p class="cv__stack"><span data-i18n="r.stack">Tech Stack:</span> PHP, JavaScript, MySQL, HTML/CSS, Xendit (Test Mode), Tuqlas AI, SMTP</p>
               <ul>
                 <li data-i18n="r.p1a">Developed an online catering management system enabling clients to submit consultation inquiries, order food trays, and customize event packages.</li>
-                <li data-i18n="r.p1b">Integrated Paymongo API for secure online payment processing, tracking downpayments, and verifying transaction statuses.</li>
+                <li data-i18n="r.p1b">Integrated Xendit API (test mode) for online payment processing, tracking downpayments, and verifying transaction statuses.</li>
                 <li data-i18n="r.p1c">Embedded Tuqlas AI chatbot assistant to guide users and handle automated customer inquiries seamlessly.</li>
                 <li data-i18n="r.p1d">Configured automated notification workflows and secure SMTP server integrations for outbound email verifications and status updates.</li>
               </ul>
@@ -324,9 +319,9 @@
           <p class="lead reveal" data-i18n="contact.lead">I'm open to opportunities, collaborations, and good ideas. Send a message and I'll reply soon.</p>
 
           <ul class="contact__links reveal">
-            <li><span data-i18n="c.email">Email</span><a href="mailto:mronel472@gmail.com">mronel472@gmail.com</a></li>
-            <li><span data-i18n="c.alt">Alternate</span><a href="mailto:20ronel22@gmail.com">20ronel22@gmail.com</a></li>
-            <li><span data-i18n="c.resume">Resume</span><a href="assets/Curriculum_Vitae.pdf" download data-i18n="c.cv">Download CV ↓</a></li>
+            <li><span data-i18n="c.email">Email</span><a href="mailto:20ronel22@gmail.com">20ronel22@gmail.com</a></li>
+            <li><span data-i18n="c.ms">Microsoft account</span><a href="mailto:mronel472@gmail.com">mronel472@gmail.com</a></li>
+            <li><span data-i18n="c.resume">Curriculum Vitae</span><a href="assets/Curriculum_Vitae.pdf" download data-i18n="c.cv">Download PDF ↓</a></li>
           </ul>
         </div>
 
@@ -354,7 +349,7 @@
       <footer class="footer container">
         <p>© <span id="year"></span> Ronel Pilo Fernandez</p>
         <div class="footer__social">
-          <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/ronel202" target="_blank" rel="noopener">GitHub</a>
           <a href="https://linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
           <a href="https://facebook.com/" target="_blank" rel="noopener">Facebook</a>
         </div>
