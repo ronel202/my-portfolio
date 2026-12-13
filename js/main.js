@@ -98,22 +98,29 @@
     }
   }
 
-  var alertTimer;
+  var alertTimer, alertDone = false;
   function showAlert() { clearTimeout(alertTimer); alertBox.classList.add('is-on'); }
   function hideAlert() { alertBox.classList.remove('is-on'); }
+  function dismissAlert() { alertDone = true; hideAlert(); }
   select.addEventListener('change', function () {
     chooseLang(select.value);
-    alertTimer = setTimeout(hideAlert, 900);
+    alertTimer = setTimeout(dismissAlert, 900);
   });
-  $('#langClose').addEventListener('click', hideAlert);
+  $('#langClose').addEventListener('click', dismissAlert);
   $('#langBtn').addEventListener('click', function () {
-    if (alertBox.classList.contains('is-on')) hideAlert(); else showAlert();
+    if (alertBox.classList.contains('is-on')) dismissAlert(); else showAlert();
   });
+  // the alert belongs to the homepage only: it goes away once you scroll or navigate down,
+  // and comes back at the top unless it was closed or a language was picked
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > 60) hideAlert();
+    else if (!alertDone) showAlert();
+  }, { passive: true });
 
   clearGoogleCookie();                 // every visit starts in the original language
   var asked = /[?&]lang=(en|tl)/.exec(location.search);
   var startLang = asked ? asked[1] : 'en';
-  setTimeout(function () { chooseLang(startLang); if (!asked) showAlert(); }, 0);
+  setTimeout(function () { chooseLang(startLang); if (!asked && window.scrollY <= 60) showAlert(); }, 0);
 
   /* ---------- Toast ---------- */
   var toastEl = $('#toast'), toastT;
@@ -174,7 +181,8 @@
   // phones/tablets: one plain looping video. Scroll-scrubbing (constant seeking), a second
   // decoder and per-frame transforms are what made scrolling stick on mobile.
   var lite = window.matchMedia('(max-width: 960px), (pointer: coarse)').matches;
-  if (lite) { comeVid.removeAttribute('src'); comeVid.load(); comeVid.remove(); }
+  if (lite) comeVid.remove();                 // never downloaded on phones
+  else comeVid.src = comeVid.dataset.src;
 
   // measure once (and on resize) instead of every frame — avoids layout thrash
   function measure() {

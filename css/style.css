@@ -415,13 +415,15 @@ strong { font-weight: 500; color: var(--ink); }
   .dock { background: rgba(22,19,16,.94); }
   .hero__scroll { display: none; }
 }
-/* portrait phones: shorter video (less zoomed); the vertical fade hides the burned-in label + button */
+/* portrait phones: shorter video (less zoomed). Dimming and hiding the burned-in label + button
+   is done by one static gradient on top — a CSS mask or opacity on a playing video is
+   re-composited every frame and stutters on phones */
 @media (max-width: 700px) {
-  .hero__bg .stage__vid {
-    top: 6%; height: 88%;
-    -webkit-mask-image: linear-gradient(180deg, transparent 13%, #000 24%, #000 70%, transparent 82%);
-    mask-image: linear-gradient(180deg, transparent 13%, #000 24%, #000 70%, transparent 82%);
+  .hero__bg .stage__vid { top: 6%; height: 88%; opacity: 1; -webkit-mask-image: none; mask-image: none; }
+  .hero__veil {
+    background: linear-gradient(180deg, var(--bg) 19%, rgba(11,10,9,.74) 30%, rgba(11,10,9,.74) 66%, var(--bg) 77%);
   }
+  .pulse, .mouse::after { animation: none; }
 }
 @media (max-width: 560px) {
   .dock { width: max-content; gap: .15rem; padding: .35rem; }
@@ -435,6 +437,30 @@ strong { font-weight: 500; color: var(--ink); }
   .timeline article { grid-template-columns: 1fr; gap: .2rem; }
   .stats strong { font-size: 1.8rem; }
   .palette { padding-top: 9vh; }
+}
+/* ---------- Fit the screen: no sideways scrolling on phones ---------- */
+html, body { overflow-x: hidden; overflow-x: clip; }   /* clip (unlike hidden) keeps the sticky hero working */
+@media (max-width: 960px) {
+  .about, .contact, .works, .handson { grid-template-columns: minmax(0, 1fr); }
+  .about > *, .contact > *, .works > *, .handson > * { min-width: 0; }
+}
+@media (max-width: 960px), (pointer: coarse) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 560px) {
+  .chart__row { grid-template-columns: 2.8rem minmax(0, 1fr) 4.4rem; gap: .5rem; }
+  .chart__scale span { font-size: .55rem; }
+  .resume__head .btn { white-space: normal; text-align: center; }
+}
+@media (max-width: 380px) {
+  .dock { gap: 0; padding: .25rem; }
+  .dock__items { gap: 0; }
+  .dock__item { width: 33px; height: 36px; }
+  .dock__lang { min-width: 32px; font-size: .7rem; }
+  .dock__cmd { padding: 0 .45rem; }
+  .timeline article, .contact__links li { grid-template-columns: minmax(0, 1fr); }
+  .contact__links li { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
